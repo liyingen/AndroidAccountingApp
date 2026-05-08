@@ -1,0 +1,9 @@
+<resources>
+    <!-- 添加对话框相关的字符串 -->
+    <string name="amount_hint">请输入金额</string>
+    <string name="category_hint">请输入类别（如：餐饮、交通）</string>
+    <string name="note_hint">备注（可选）</string>
+
+    <!-- 可以添加其他应用字符串 -->
+    <string name="app_name">消费记录</string>
+</resources>
