@@ -18,11 +18,11 @@
 5. Git
 
 ## 项目结构
-MainActivity.java：主页面与用户交互
-Transaction.java：交易记录实体类
-TransactionRepository.java：数据仓库
-activity_main.xml：主界面布局
-dialog_add_transaction.xml：添加交易记录弹窗布局
+1. MainActivity.java：主页面与用户交互
+2. Transaction.java：交易记录实体类
+3. TransactionRepository.java：数据仓库
+4. activity_main.xml：主界面布局
+5. dialog_add_transaction.xml：添加交易记录弹窗布局
 
 ## 运行方式
 1. 使用 Android Studio 打开项目；
