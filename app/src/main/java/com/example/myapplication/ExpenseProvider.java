@@ -41,7 +41,7 @@ public class ExpenseProvider extends ContentProvider {
     public boolean onCreate() {
         Log.d(TAG, "ContentProvider 创建");
         // 初始化数据辅助类
-        dataHelper = ExpenseDataHelper.getInstance();
+        dataHelper = ExpenseDataHelper.getInstance(getContext());
         return true;
     }
 

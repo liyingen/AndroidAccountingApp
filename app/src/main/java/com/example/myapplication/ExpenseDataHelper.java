@@ -1,5 +1,6 @@
 package com.example.myapplication;
 import android.content.ContentValues;
+import android.content.Context;
 import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.util.Log;
@@ -12,19 +13,19 @@ import java.util.List;
  */
 public class ExpenseDataHelper {
     private static final String TAG = "ExpenseDataHelper";
-
     // 单例模式
     private static ExpenseDataHelper instance;
     // 数据源引用
     private TransactionRepository repository;
 
-    private ExpenseDataHelper() {
-        repository = TransactionRepository.getInstance();
+    private ExpenseDataHelper(Context context) {
+        // 使用 Context 初始化 Repository
+        repository = TransactionRepository.getInstance(context);
     }
 
-    public static synchronized ExpenseDataHelper getInstance() {
+    public static synchronized ExpenseDataHelper getInstance(Context context) {
         if (instance == null) {
-            instance = new ExpenseDataHelper();
+            instance = new ExpenseDataHelper(context);
         }
         return instance;
     }

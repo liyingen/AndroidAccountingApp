@@ -21,9 +21,12 @@ public class TransactionRepository {
 
         // 从持久化存储加载数据
         transactionList = dataStorageHelper.loadTransactions();
-        transactionList = new ArrayList<>();
-        // 可以在这里添加一些测试数据
-        initializeSampleData();
+        // 修复：只在首次运行（无数据）时添加测试数据
+        if (transactionList == null) {
+            transactionList = new ArrayList<>();
+            initializeSampleData();
+            saveToStorage(); // 保存测试数据
+        }
     }
 
     /**
