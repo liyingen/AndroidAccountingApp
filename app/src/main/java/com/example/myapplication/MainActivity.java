@@ -83,6 +83,8 @@ public class MainActivity extends AppCompatActivity
      */
     private void initViewModel() {
         viewModel = new ViewModelProvider(this).get(ExpenseViewModel.class);
+        // 确保 Repository 已正确初始化（传入 Context）
+        viewModel.initRepository(this);
     }
 
     /**

@@ -1,4 +1,5 @@
 package com.example.myapplication;
+import android.content.Context;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -14,6 +15,7 @@ public class ExpenseViewModel extends ViewModel{
 
     // 添加 Repository 引用
     private TransactionRepository repository;
+    private boolean initialized = false;
 
     public ExpenseViewModel() {
         transactionList = new MutableLiveData<>();
@@ -27,35 +29,42 @@ public class ExpenseViewModel extends ViewModel{
         // 从 Repository 加载初始数据
         loadInitialData();
     }
+    // 新增：带 Context 的构造方法（在 Activity 中调用）
+    public void initRepository(Context context) {
+        if (!initialized) {
+            repository = TransactionRepository.getInstance(context);
+            loadInitialData();
+            initialized = true;
+        }
+    }
 
     /**
      * 从 Repository 加载初始数据
      */
     private void loadInitialData() {
-        List<Transaction> transactions = repository.getAllTransactions();
-        transactionList.setValue(transactions);
-        updateStatistics();
+        if (repository != null) {
+            List<Transaction> transactions = repository.getAllTransactions();
+            transactionList.setValue(transactions);
+            updateStatistics();
+        }
     }
 
     public void addTransaction(Transaction transaction) {
-        // 先添加到 Repository
-        repository.addTransaction(transaction);
-
-        // 然后更新 LiveData
-        List<Transaction> newList = repository.getAllTransactions();
-        transactionList.setValue(newList);
-
-        updateStatistics();
+        if (repository != null) {
+            repository.addTransaction(transaction);
+            List<Transaction> newList = repository.getAllTransactions();
+            transactionList.setValue(newList);
+            updateStatistics();
+        }
     }
 
     public void removeTransaction(int position) {
-        // 从 Repository 删除
-        if (repository.deleteTransaction(position)) {
-            // 更新 LiveData
-            List<Transaction> newList = repository.getAllTransactions();
-            transactionList.setValue(newList);
-
-            updateStatistics();
+        if (repository != null) {
+            if (repository.deleteTransaction(position)) {
+                List<Transaction> newList = repository.getAllTransactions();
+                transactionList.setValue(newList);
+                updateStatistics();
+            }
         }
     }
 
@@ -72,18 +81,19 @@ public class ExpenseViewModel extends ViewModel{
         if (currentList != null && position >= 0 && position < currentList.size()) {
             List<Transaction> newList = new ArrayList<>(currentList);
             newList.set(position, transaction);
-
             transactionList.setValue(newList);
             updateStatistics();
         }
     }
 
     public void clearAllTransactions() {
-        repository.clearAllTransactions();
-        transactionList.setValue(new ArrayList<>());
-        totalAmount.setValue(0.0);
-        monthlyAmount.setValue(0.0);
-        recordCount.setValue(0);
+        if (repository != null) {
+            repository.clearAllTransactions();
+            transactionList.setValue(new ArrayList<>());
+            totalAmount.setValue(0.0);
+            monthlyAmount.setValue(0.0);
+            recordCount.setValue(0);
+        }
     }
 
     // ==================== 统计计算方法 ====================
@@ -92,10 +102,11 @@ public class ExpenseViewModel extends ViewModel{
      * 更新所有统计数据
      */
     private void updateStatistics() {
-        // 从 Repository 获取统计数据
-        totalAmount.setValue(repository.getTotalExpense());
-        monthlyAmount.setValue(repository.getMonthlyExpense());
-        recordCount.setValue(repository.getTransactionCount());
+        if (repository != null) {
+            totalAmount.setValue(repository.getTotalExpense());
+            monthlyAmount.setValue(repository.getMonthlyExpense());
+            recordCount.setValue(repository.getTransactionCount());
+        }
     }
 
     // ==================== Getter 方法 ====================

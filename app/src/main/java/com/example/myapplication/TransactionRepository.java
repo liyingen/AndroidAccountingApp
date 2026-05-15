@@ -1,18 +1,26 @@
 package com.example.myapplication;
 import com.example.myapplication.Transaction;
+import android.content.Context;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 public class TransactionRepository {
     // 内存中的消费记录列表
     private List<Transaction> transactionList;
-
+    // 数据持久化助手
+    private DataStorageHelper dataStorageHelper;
     // 单例模式，确保全局只有一个 Repository 实例
     private static TransactionRepository instance;
 
     /**
      * 私有构造方法（单例模式）
      */
-    private TransactionRepository() {
+    private TransactionRepository(Context context) {
+        // 初始化持久化助手
+        dataStorageHelper = new DataStorageHelper(context.getApplicationContext());
+
+        // 从持久化存储加载数据
+        transactionList = dataStorageHelper.loadTransactions();
         transactionList = new ArrayList<>();
         // 可以在这里添加一些测试数据
         initializeSampleData();
@@ -22,13 +30,21 @@ public class TransactionRepository {
      * 获取 Repository 单例实例
      * @return TransactionRepository 实例
      */
-    public static synchronized TransactionRepository getInstance() {
+    public static synchronized TransactionRepository getInstance(Context context) {
         if (instance == null) {
-            instance = new TransactionRepository();
+            instance = new TransactionRepository(context);
         }
         return instance;
     }
-
+    /**
+     * 获取 Repository 单例实例（已初始化后使用）
+     */
+    public static synchronized TransactionRepository getInstance() {
+        if (instance == null) {
+            throw new IllegalStateException("Repository 未初始化，请先调用 getInstance(Context)");
+        }
+        return instance;
+    }
     /**
      * 初始化一些示例数据（用于测试）
      */
@@ -49,6 +65,7 @@ public class TransactionRepository {
     public void addTransaction(Transaction transaction) {
         if (transaction != null) {
             transactionList.add(transaction);
+            saveToStorage(); // 保存到持久化存储
         }
     }
 
@@ -60,6 +77,7 @@ public class TransactionRepository {
     public boolean deleteTransaction(int position) {
         if (position >= 0 && position < transactionList.size()) {
             transactionList.remove(position);
+            saveToStorage(); // 保存到持久化存储
             return true;
         }
         return false;
@@ -71,7 +89,11 @@ public class TransactionRepository {
      * @return 是否删除成功
      */
     public boolean deleteTransaction(Transaction transaction) {
-        return transactionList.remove(transaction);
+        boolean removed = transactionList.remove(transaction);
+        if (removed) {
+            saveToStorage(); // 保存到持久化存储
+        }
+        return removed;
     }
 
     /**
@@ -83,6 +105,7 @@ public class TransactionRepository {
     public boolean updateTransaction(int position, Transaction transaction) {
         if (position >= 0 && position < transactionList.size() && transaction != null) {
             transactionList.set(position, transaction);
+            saveToStorage(); // 保存到持久化存储
             return true;
         }
         return false;
@@ -167,6 +190,15 @@ public class TransactionRepository {
      */
     public void clearAllTransactions() {
         transactionList.clear();
+        saveToStorage(); // 保存到持久化存储
+    }
+    /**
+     * 保存数据到持久化存储
+     */
+    private void saveToStorage() {
+        if (dataStorageHelper != null) {
+            dataStorageHelper.saveTransactions(transactionList);
+        }
     }
 
     /**
